@@ -1,0 +1,100 @@
+{
+ "id": "./",
+ "name": "Diapasón",
+ "short_name": "Diapasón",
+ "description": "Las notas del mástil y los intervalos, jugando.",
+ "lang": "es",
+ "categories": [
+  "music",
+  "education"
+ ],
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#161614",
+ "theme_color": "#161614",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icon-mono-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "monochrome"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Repaso",
+   "url": "./#repaso",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "60 segundos",
+   "url": "./#60s",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Racha",
+   "url": "./#racha",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "captura-1.png",
+   "sizes": "780x1520",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "La ruta y la meta del día"
+  },
+  {
+   "src": "captura-2.png",
+   "sizes": "780x1520",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Una pregunta en el mástil"
+  },
+  {
+   "src": "captura-3.png",
+   "sizes": "780x1520",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Racha y calendario"
+  }
+ ]
+}
