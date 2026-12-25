@@ -1,11 +1,14 @@
 /* Diapasón — lo que solo existe en la versión instalada: instalación, uso sin conexión, botón «atrás» de Android,
    accesos directos del icono y copia del progreso en el Drive del usuario. El juego está entero en index.html. */
-const VERSION='2026.12.22b';
+const VERSION='2026.12.25';
 {
 const mm=q=>matchMedia(q).matches,installed=mm('(display-mode: fullscreen)')||mm('(display-mode: standalone)')||navigator.standalone===true;
 /* instalada ya se abre a pantalla completa: el botón sobra */
 if(mm('(display-mode: fullscreen)')&&!document.fullscreenElement)document.querySelectorAll('.fs').forEach(b=>b.hidden=true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* apaisada: el manifiesto lo pide; esto cubre a las ya instaladas y a la pantalla completa */
+const flat=()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
+if(installed)flat();document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)flat()});
 if(installed&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ── instalar ── */
