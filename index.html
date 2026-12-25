@@ -421,6 +421,7 @@ function pluck(m,dt=0,dur=1.5,vol=.6){if(!audio())return;const t=AC.currentTime+
   s.buffer=ksBuf(m);l.type='lowpass';l.frequency.setValueAtTime(Math.min(9000,2600+f*9),t);l.frequency.exponentialRampToValueAtTime(Math.max(700,f*2.2),t+dur*.8);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(vol*.6,t+dur*.4);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(l);l.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05)}
 function thud(){if(!audio())return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(55,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(out);o.start(t);o.stop(t+.2);try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}}
+const EAR=2400; /* ms: lo que tarda pair(a,b,1) en sonar dos veces */
 const pair=(a,b,both)=>{pluck(a,0,1.1);pluck(b,.42,1.3);if(both){pluck(a,1.15,1.5,.5);pluck(b,1.15,1.5,.5)}};
 
 /* ═══ mástil con medidas de guitarra: escala de 648 mm, 43 mm en la cejuela, 52 en el traste 12, trastes que se van
@@ -673,7 +674,7 @@ function paint(){
     P0.innerHTML=(pad==='e'?'<button class="key dk" data-again="1" aria-label="Oír otra vez"><svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.500 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg><small>otra vez</small></button>':'')+k.map(c=>`<button class="key iv" data-a="${c}" style="--c:${IV[c].c}">${IV[c].s}<small>${IV[c].k}</small></button>`).join('')+(pad==='e'?`<button class="key" data-deaf="1" style="grid-column:span ${co-n%co};font-size:${co-n%co>1?15:13}px">${co-n%co>1?'Ahora no puedo oír':'no oigo'}</button>`:'')}
   if(pad==='h'){P0.className='pad kbed ph1';P0.style.setProperty('--n',4);P0.style.gridTemplateColumns='1fr';P0.innerHTML='<button class="key" data-give="1" style="font-size:16px">Ver las que faltan</button>'}
   drawNeck($('gneck'),o);leds();
-  let wait=0;if(q.type==='ear'){pair(midi(q.rs,q.rf),midi(q.rs,q.rf)+q.c,1);wait=900}
+  let wait=0;if(q.type==='ear'){pair(midi(q.rs,q.rf),midi(q.rs,q.rf)+q.c,1);wait=EAR;if(g.mode==='crono')g.end+=wait} /* el reloj empieza cuando el intervalo ya ha sonado y se ha repetido */
   g.t0=performance.now()+wait;g.last=g.t0;const b=$('tb');b.className='tb';b.style.setProperty('--d',q.thr*2+'ms');b.firstElementChild.style.animationDelay=wait+'ms';void b.offsetWidth;b.className='tb run';
 }
 function leds(){const g=G,x=g.combo>=10?4:g.combo>=6?3:g.combo>=3?2:1;$('mul').textContent='×'+x;const up=x>(g.mx||1);g.mx=x;$('mul').className='lcd mul'+(x===4?' x':'')+(up?' up':'');$('pts').textContent=g.pts;if(g.mode!=='crono'){$('ptl').textContent='puntos';$('leds').innerHTML=g.leds.map((l,i)=>`<i class="${l}${i===g.q.led?' now':''}"></i>`).join('')}}
