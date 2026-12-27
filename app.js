@@ -1,14 +1,15 @@
 /* Diapasón — lo que solo existe en la versión instalada: instalación, uso sin conexión, botón «atrás» de Android,
    accesos directos del icono y copia del progreso en el Drive del usuario. El juego está entero en index.html. */
-const VERSION='2026.12.25b';
+const VERSION='2026.12.27';
 {
 const mm=q=>matchMedia(q).matches,installed=mm('(display-mode: fullscreen)')||mm('(display-mode: standalone)')||navigator.standalone===true;
 /* instalada ya se abre a pantalla completa: el botón sobra */
 if(mm('(display-mode: fullscreen)')&&!document.fullscreenElement)document.querySelectorAll('.fs').forEach(b=>b.hidden=true);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-/* apaisada: el manifiesto lo pide; esto cubre a las ya instaladas y a la pantalla completa */
-const flat=()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};
-if(installed)flat();document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)flat()});
+/* los menús siguen al teléfono (de pie o tumbado); el mástil se fija en horizontal mientras se juega o se explora */
+const flat=()=>{try{const b=document.body.classList,neck=(b.contains('play')&&!b.contains('free'))||view==='mastil';
+  if(!installed&&!document.fullscreenElement)return;if(neck)screen.orientation.lock('landscape').catch(()=>{});else screen.orientation.unlock()}catch(e){}};
+window.onOrient=flat;flat();document.addEventListener('fullscreenchange',flat);
 if(installed&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 
 /* ── instalar ── */
