@@ -121,7 +121,7 @@ body.play .topb,body.play .nav{display:none}
 
 <main class="view" id="v-entrena" hidden><div class="wrap">
 <div class="kbed tr" id="trg"></div>
-<div class="how"><b>Cómo se entrena el oído</b><ol><li><b>Sube, baja y juntas</b> son tres habilidades distintas: en ese orden.</li><li><b>Canta antes de escuchar.</b> Imaginar el sonido y luego comprobarlo fija más que solo reconocerlo.</li><li>Ubica cada nota <b>en una tonalidad</b> (grados), no solo como distancia suelta.</li><li>Poco, <b>cada día y mezclado</b>. Fallar al mezclar es parte del aprendizaje.</li></ol></div>
+<div class="how"><b>Cómo se entrena el oído</b><ol><li><b>Sube, baja y juntas</b> son tres habilidades distintas: en ese orden.</li><li>Ubica cada nota <b>en una tonalidad</b> (grados), no solo como distancia suelta.</li><li>Poco, <b>cada día y mezclado</b>. Fallar al mezclar es parte del aprendizaje.</li></ol></div>
 </div></main>
 
 <style>
@@ -265,7 +265,7 @@ claude-share{--claude-color:var(--ink);--claude-background:var(--panel);--claude
 .tr{display:grid;grid-template-columns:1fr 1fr;gap:12px 8px}
 .tr .key{min-height:96px;text-align:left;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:5px}
 .tr strong{display:block;font-weight:900;font-size:17px;line-height:1.1;margin-top:5px}.tr em{display:block;font:500 11.5px/1.3 var(--fn);color:var(--mut2);font-style:normal}
-.tr .go{grid-column:1/-1;min-height:74px}.tr .go em{color:var(--on)}
+.tr .go{min-height:96px}.tr .go em{color:var(--on)}
 .tr .lam i{height:6px}
 .how{margin-top:16px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);font-size:14px;color:var(--mut2)}.how ol{margin:6px 0 0;padding-left:20px}.how b{color:var(--ink)}
 .gpan{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center}
@@ -293,7 +293,7 @@ claude-share{--claude-color:var(--ink);--claude-background:var(--panel);--claude
   .ruta-b .necks{grid-template-columns:1fr;gap:0}.ruta-b .rn+.rn{box-shadow:none;margin-top:0}.ruta-b .rh{margin:8px 2px}
   .ruta-b .lv{height:58px}.ruta-b .lv svg.st{height:58px}
   /* entrenar: las ocho y la mezcla a la vista */
-  .tr{grid-template-columns:repeat(5,minmax(0,1fr))}.tr .go{grid-column:span 2;min-height:96px}
+  .tr{grid-template-columns:repeat(4,minmax(0,1fr))}.tr .go{min-height:96px}
   /* racha: calendario | resumen y misiones */
   #v-racha .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 10px;align-items:start}
   #v-racha .pg{display:contents}#v-racha .pg>section{grid-column:1;grid-row:1/3;margin:0}#v-racha #rbig{grid-column:2;grid-row:1;margin-bottom:10px;padding:8px 12px}#v-racha .pg>div{grid-column:2;grid-row:2}
@@ -375,6 +375,7 @@ const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){
 const J=(s,d)=>{try{return JSON.parse(s)||d}catch(e){return d}};
 const fresh=()=>({r:0,it:{},lv:{},days:{},rec:0,goals:{},q:{},g:[40,0]});
 let P=Object.assign(fresh(),J(LS.g('gsd.p'),{}));
+const sinCanto=o=>{for(const k in o.it)if(/^s[ud]:/.test(k))delete o.it[k];return o};sinCanto(P);
 const cfg=Object.assign({solf:0,ori:'a',snd:1},J(LS.g('gsd.cfg'),{}));
 /* it[clave] = [nivel 0–6, aciertos, veces, media ms, última vez, último cambio de nivel] */
 const H=36e5,GAP=[H/6,H,20*H,68*H,164*H,380*H,830*H],due=a=>a[5]+GAP[a[0]]<=Date.now(),lvl=k=>P.it[k]?P.it[k][0]:0;
@@ -413,14 +414,14 @@ function grade(k,ok,ms,thr){
   if(ok&&ms<=thr)bump('fast');if(ok&&needsEar(k))bump('ear');save();
 }
 function merge(a,b){
-  if((a.r||0)!==(b.r||0))return (a.r||0)>(b.r||0)?a:Object.assign(fresh(),b);
+  if((a.r||0)!==(b.r||0))return sinCanto((a.r||0)>(b.r||0)?a:Object.assign(fresh(),b));
   const o={r:a.r||0,it:{...a.it},lv:{...a.lv},days:{...a.days},rec:Math.max(a.rec||0,b.rec||0),goals:{...a.goals},q:{...a.q},g:((b.g||[40,0])[1]>(a.g||[40,0])[1]?b.g:a.g)||[40,0]};
   for(const k in b.it||{})if(!o.it[k]||b.it[k][4]>o.it[k][4])o.it[k]=[...b.it[k]];
   for(const k in b.lv||{}){const x=o.lv[k]||[0,0],y=b.lv[k];o.lv[k]=[Math.max(x[0],y[0]),Math.max(x[1],y[1]),[x[2]||'',y[2]||''].sort()[1]]}
   for(const k in b.days||{})o.days[k]=Math.max(o.days[k]||0,b.days[k]);
   for(const k in b.goals||{})o.goals[k]=Math.min(o.goals[k]||999,b.goals[k]);
   for(const k in b.q||{}){const q={...o.q[k]};for(const m in b.q[k])q[m]=Math.max(q[m]||0,b.q[k][m]);o.q[k]=q}
-  return o;
+  return sinCanto(o);
 }
 let ref=null,ready=false,busy=false,again=false;
 async function push(){
@@ -550,7 +551,7 @@ function bindNeck(box,fn){
 /* ═══ ruta ═══ */
 const all=(ss,a,b,test)=>{const r=[];ss.forEach(s=>{for(let f=Math.max(1,a);f<=b;f++)if(test(pcOf(s,f)))r.push({k:'n',s,f})});return r},acc=pc=>!nat(pc);
 const shapes=(L,roots,x)=>{const r=[];SH.filter(L).forEach(([c,d])=>roots.forEach(rs=>{if(rs-d>=1&&(x==null||cross(rs,d)===x))r.push({k:'i',c,rs,d})}));return r};
-const SHP=k=>k==='i'||k==='j',HEAR=['e','ed','eh','o','g','su','sd'],needsEar=k=>HEAR.includes(k.split(':')[0]);
+const SHP=k=>k==='i'||k==='j',HEAR=['e','ed','eh','o','g'],needsEar=k=>HEAR.includes(k.split(':')[0]);
 const kOf=i=>i.k==='n'?`n:${i.s}:${i.f}`:SHP(i.k)?`${i.k}:${i.c}:${i.rs}:${i.d}`:i.k+':'+i.c;
 const parse=k=>{const p=k.split(':');return p[0]==='n'?{k:'n',s:+p[1],f:+p[2]}:SHP(p[0])?{k:p[0],c:+p[1],rs:+p[2],d:+p[3]}:{k:p[0],c:+p[1]}};
 const pm=(r,rf,list)=>{const rp=pcOf(r,rf);return [{s:r,f:rf,n:rn(rp),iv:0},...list.map(([c,s,f])=>({s,f,iv:c,n:spell(rp,c)}))]};
@@ -677,7 +678,7 @@ $('ihear').onclick=()=>{FORCE=true;setTimeout(()=>FORCE=false,0);const m=$('inec
 bindNeck($('ineck'),p=>pluck(midi(p.s,p.f)));
 
 /* ═══ juego ═══ */
-let G=null;const THR={nName:3000,nFind:3500,iName:3500,iBuild:4000,ear:5000,calc:6000,froot:5000,oroot:11000,deg:4500,sing:20000},FLAT=['oroot','deg','sing'];
+let G=null;const THR={nName:3000,nFind:3500,iName:3500,iBuild:4000,ear:5000,calc:6000,froot:5000,oroot:11000,deg:4500},FLAT=['oroot','deg'];
 function choose(src,n){
   const sc=i=>{const a=P.it[kOf(i)];return (a?(4-Math.min(a[0],4))*.7+(due(a)?1.2:-.6)+(a[3]>4000?.5:0):2.6)+Math.random()*1.6};
   const s=src.map(i=>[sc(i),i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),r=[];while(r.length<n&&s.length)r.push(...s.slice(0,n-r.length));return shuf(r);
@@ -724,7 +725,7 @@ function mkQ(it){
     /* hacia abajo: la misma forma, leída desde la aguda */
     if(it.k==='j'||it.k==='ed'){q.down=true;[q.rs,q.ts,q.rf,q.tf]=[q.ts,q.rs,q.tf,q.rf];[q.sn,q.tn]=[q.tn,q.sn]}
     q.pc=pcOf(q.ts,q.tf);q.m=midi(q.ts,q.tf)-midi(q.rs,q.rf);q.f0=0;q.f1=FR}
-  else if(it.k==='f'||it.k==='o'||it.k==='g'||it.k==='su'||it.k==='sd'){mkX(q,it)}
+  else if(it.k==='f'||it.k==='o'||it.k==='g'){mkX(q,it)}
   else{q.type='hunt';const ss=G.u>=11?[1,2,3,4,5,6]:[3,4,5,6],iv=G.u>=15&&Math.random()<.6;q.strs=ss;q.f0=0;q.f1=FR;q.found=new Set();q.tg=new Set();
     if(iv){q.c=pickR(G.ks.filter(c=>c<12));q.r=pickR([0,2,4,5,7,9,11]);q.pc=(q.r+q.c)%12;q.nm=spell(q.r,q.c)}else{q.pc=pickR(G.u>=18?[0,1,2,3,4,5,6,7,8,9,10,11]:LPC);q.nm=nm(q.pc,Math.random()<.5)}
     ss.forEach(s=>{for(let f=1;f<=FR;f++)if(pcOf(s,f)===q.pc)q.tg.add(s+':'+f)})}
@@ -740,7 +741,7 @@ function paint(){
   if(q.type==='ear'){t=q.h?'¿Qué forman juntas?':q.down?'¿Cuánto baja?':'¿Qué intervalo sube?';s='';o.marks=[root(q)];pad='e'}
   if(q.type==='calc'){t=`La ${IC(q.c)} de ${NC(rn(q.r))} es…`;s=IV[q.c].n;o.marks=[root(q)];pad='n'}
   if(q.type==='hunt'){t=q.c?`Caza las ${IC(q.c)} de ${NC(rn(q.r))}`:`Caza todos los ${NC(q.nm)}`;s=`<span id="hc">0</span> de ${q.tg.size}${q.strs.length<6?' · de la 6ª a la 3ª cuerda':' · todo el mástil'}`;o.strs=q.strs;if(q.c)q.strs.forEach(z=>{for(let f=1;f<=FR;f++)if(pcOf(z,f)===q.r)o.marks.push({s:z,f,iv:0})});pad='h'}
-  const fl=FLAT.includes(q.type);$('gneck').hidden=fl;$('gpan').hidden=!fl;document.body.classList.toggle('free',fl);if(window.onOrient)onOrient();$('tb').hidden=q.type==='sing';
+  const fl=FLAT.includes(q.type);$('gneck').hidden=fl;$('gpan').hidden=!fl;document.body.classList.toggle('free',fl);if(window.onOrient)onOrient();$('tb').hidden=false;
   if(q.type==='froot'||fl){[t,s]=headX(q);if(q.type==='froot')o.marks=q.ns.map(n=>({s:n.s,f:n.f,t:'q'}));pad='x'}
   $('gq').innerHTML=`<strong>${t}</strong><span class="s">${s}</span>`;
   const P0=$('pad');P0.hidden=!pad;
@@ -752,7 +753,7 @@ function paint(){
   drawNeck($('gneck'),o);leds();
   let wait=pad==='x'?playX(q):0;if(wait&&g.mode==='crono')g.end+=wait;
   if(q.type==='ear'){hearQ(q);wait=EAR;if(g.mode==='crono')g.end+=wait} /* el reloj empieza cuando el intervalo ya ha sonado y se ha repetido */
-  g.t0=performance.now()+wait;g.last=g.t0;const b=$('tb');b.className='tb';b.style.setProperty('--d',q.thr*2+'ms');b.firstElementChild.style.animationDelay=wait+'ms';void b.offsetWidth;if(q.type!=='sing')b.className='tb run';
+  g.t0=performance.now()+wait;g.last=g.t0;const b=$('tb');b.className='tb';b.style.setProperty('--d',q.thr*2+'ms');b.firstElementChild.style.animationDelay=wait+'ms';void b.offsetWidth;b.className='tb run';
 }
 function leds(){const g=G,x=g.combo>=10?4:g.combo>=6?3:g.combo>=3?2:1;$('mul').textContent='×'+x;const up=x>(g.mx||1);g.mx=x;$('mul').className='lcd mul'+(x===4?' x':'')+(up?' up':'');$('pts').textContent=g.pts;if(g.mode!=='crono'){$('ptl').textContent='puntos';$('leds').innerHTML=g.leds.map((l,i)=>`<i class="${l}${i===g.q.led?' now':''}"></i>`).join('')}}
 function msg(c,h){$('ask').className='ask '+c;$('gq').innerHTML=`<p>${h}</p>`}
@@ -860,7 +861,7 @@ function party(R){
   const d=document.createElement('div');d.className='lcd party';d.innerHTML=`<b>${R.st}</b><strong>${R.st===1?'día de racha':'días de racha'}</strong><p>${R.goal} repeticiones hechas. Mañana, ${goalFor(R.st)}.${R.st%7===0?'<br>Semana completa: cuerda de repuesto ganada.':''}</p><div class="wk7">${week(R)}</div><button class="key go">Seguir</button>`;
   $('app').appendChild(d);d.lastChild.onclick=()=>d.remove();d.lastChild.focus({preventScroll:true});
 }
-const chip=k=>{const i=parse(k);return i.k==='f'||i.k==='o'?`<span>${CHQ[i.c/3|0]} ${INV[i.c%3]}${i.k==='o'?' de oído':''}</span>`:i.k==='g'?`<span>${IC(i.c)}grado de oído</span>`:i.k==='su'||i.k==='sd'?`<span>${IC(i.c)}cantar ${i.k==='su'?'subiendo':'bajando'}</span>`:i.k==='n'?`<span>${N(pcOf(i.s,i.f))}${ORD[i.s]}, ${i.f?'traste '+i.f:'al aire'}</span>`:`<span>${IC(i.c)}${i.k==='i'?`${ORD[i.rs]} → ${ORD[i.rs-i.d]}`:i.k==='j'?`baja ${ORD[i.rs-i.d]} → ${ORD[i.rs]}`:i.k==='e'?'de oído':i.k==='ed'?'de oído, bajando':i.k==='eh'?'de oído, juntas':'de cabeza'}</span>`};
+const chip=k=>{const i=parse(k);return i.k==='f'||i.k==='o'?`<span>${CHQ[i.c/3|0]} ${INV[i.c%3]}${i.k==='o'?' de oído':''}</span>`:i.k==='g'?`<span>${IC(i.c)}grado de oído</span>`:i.k==='n'?`<span>${N(pcOf(i.s,i.f))}${ORD[i.s]}, ${i.f?'traste '+i.f:'al aire'}</span>`:`<span>${IC(i.c)}${i.k==='i'?`${ORD[i.rs]} → ${ORD[i.rs-i.d]}`:i.k==='j'?`baja ${ORD[i.rs-i.d]} → ${ORD[i.rs]}`:i.k==='e'?'de oído':i.k==='ed'?'de oído, bajando':i.k==='eh'?'de oído, juntas':'de cabeza'}</span>`};
 
 /* ═══ mástil libre ═══ */
 const SETS={'pentatónica menor':[0,3,5,7,10],'pentatónica mayor':[0,2,4,7,9],'tríada mayor':[0,4,7],'tríada menor':[0,3,7],'mayor':[0,2,4,5,7,9,11],'menor natural':[0,2,3,5,7,8,10],'blues':[0,3,5,6,7,10],'todas las notas':[0,1,2,3,4,5,6,7,8,9,10,11]};
@@ -916,7 +917,7 @@ $('cpy').onclick=async()=>{const t=CODE+btoa(JSON.stringify(P));try{await naviga
 $('pst').onclick=()=>{const b=$('codebox');b.value='';b.hidden=$('join').hidden=false;b.focus()};
 $('join').onclick=()=>{if(takeCode($('codebox').value)){$('codebox').hidden=$('join').hidden=true;$('codebox').value='';$('dset').close();show('ruta');toast('Progreso juntado.')}else toast('Ese código no vale. Cópialo entero desde ajustes, «Copiar código».')};
 addEventListener('pagehide',()=>push());document.addEventListener('visibilitychange',()=>{if(document.hidden)push()});
-/* ═══ entrenar: bajar, juntas, fundamental del acorde, cantar y grados ═══ */
+/* ═══ entrenar: bajar, juntas, fundamental del acorde y grados ═══ */
 const DOWN=[null,'Para Elisa','Mary tenía un corderito','Hey Jude','Summertime','Pequeña serenata nocturna','','Los Picapiedra','Love Story','Nobody Knows the Trouble I\'ve Seen','Watermelon Man','I Love You (Cole Porter)','Willow Weep for Me'];
 const downHint=(c,rs,d)=>['misma cuerda','una cuerda más grave','dos cuerdas más graves','tres cuerdas más graves'][d]+', '+dT(-offOf(c,rs,d))+(cross(rs,d)?` (con el salto ${nm(7)}–${nm(11)})`:'');
 const CHQ=['mayor','menor'],INV=['en estado fundamental','en 1ª inversión','en 2ª inversión'],BASS=['fundamental en el bajo','1ª inversión: la 3ª en el bajo','2ª inversión: la 5ª en el bajo'];
@@ -930,11 +931,10 @@ const DR=[
  {id:'baja',t:'Bajar en el mástil',s:'intervalos hacia abajo',keys:['j'],next:'Cuando salga sin pensar, pasa a oírlos bajando.'},
  {id:'ea',t:'Oído: sube',s:'una nota y otra más aguda',keys:['e'],ear:1,next:'Con este cómodo, prueba «Oído: baja».'},
  {id:'ed',t:'Oído: baja',s:'una nota y otra más grave',keys:['ed'],ear:1,next:'Cuesta más que subiendo. Es normal.'},
- {id:'eh',t:'Oído: juntas',s:'las dos a la vez, como en un acorde',keys:['eh'],ear:1,next:'Canta las dos notas por separado antes de contestar.'},
- {id:'canta',t:'Cántalo',s:'canta el intervalo y compruébalo',keys:['su','sd'],ear:1,n:6,next:'Lo que puedes cantar, lo puedes oír.'},
+ {id:'eh',t:'Oído: juntas',s:'las dos a la vez, como en un acorde',keys:['eh'],ear:1,next:'Escucha primero la nota grave y luego la aguda.'},
  {id:'froot',t:'Fundamental',s:'encuéntrala en el acorde del mástil',keys:['f'],next:'Luego búscala de oído.'},
- {id:'oroot',t:'Fundamental de oído',s:'¿cuál de las tres notas manda?',keys:['o'],ear:1,n:8,next:'Antes de tocar las teclas, canta la que te suene a «casa».'},
- {id:'grado',t:'Grados',s:'qué nota de la tonalidad suena',keys:['g'],ear:1,next:'Cuando dudes, canta bajando hasta la tónica.'}];
+ {id:'oroot',t:'Fundamental de oído',s:'¿cuál de las tres notas manda?',keys:['o'],ear:1,n:8,next:'Prueba cada tecla y quédate con la que suene a «casa».'},
+ {id:'grado',t:'Grados',s:'qué nota de la tonalidad suena',keys:['g'],ear:1,next:'Cuando dudes, vuelve a oír la cadencia.'}];
 function items(k,u){
   if(k==='j')return down(shapes(h=>h[3]<=u,[6,5,4]));
   if(k==='f'||k==='o')return chords(k);
@@ -942,7 +942,7 @@ function items(k,u){
   return known(u).map(c=>({k,c}));
 }
 function drill(id,u){
-  if(id==='mix'){const mu=!+cfg.snd;return DR.filter(d=>!mu||!d.ear).flatMap(d=>choose(d.keys.flatMap(k=>items(k,u)),d.id==='canta'?1:d.ear?1:3))}
+  if(id==='mix'){const mu=!+cfg.snd;return DR.filter(d=>!mu||!d.ear).flatMap(d=>choose(d.keys.flatMap(k=>items(k,u)),d.ear?1:3))}
   const d=DR.find(x=>x.id===id);return choose(d.keys.flatMap(k=>items(k,u)),d.n||10);
 }
 DR.push({id:'mix',t:'Mezcla',s:'todo revuelto: así es como se queda',keys:[],next:'Mezclar cuesta más y se retiene mejor.'});
@@ -971,22 +971,18 @@ function mkX(q,it){
     else{const iv=[0,q.minor?3:4,7];let base=45+mod(q.r-9,12),m=[0,1,2].map(i=>{const k=i+q.inv;return {iv:iv[k%3],m:base+iv[k%3]+(k>2?12:0)}});if(m[0].m>55)m.forEach(n=>n.m-=12);q.ns=m;q.sel=null}
   }else if(it.k==='g'){
     q.type='deg';q.key=G.key;q.ton=48+mod(G.key,12);q.note=q.ton+12+it.c>71?q.ton+it.c:q.ton+12+it.c;q.cad=!G.cad;G.cad=true;
-  }else{
-    q.type='sing';q.down=it.k==='sd';q.from=q.down?rnd(52,57)+(it.c>7?5:0):rnd(45,52);q.to=q.from+(q.down?-it.c:it.c);q.heard=false;
   }
 }
 function headX(q){
   if(q.type==='froot')return ['¿Cuál es la fundamental?','tócala en el mástil · acorde '+CHQ[+q.minor]];
   if(q.type==='oroot')return ['¿Cuál es la fundamental?','toca las notas para oírlas y confirma'];
-  if(q.type==='deg')return ['¿Qué grado suena?','tonalidad de '+rn(q.key)+' mayor'];
-  return [`Canta una ${IC(q.c)} ${q.down?'hacia abajo':'hacia arriba'}`,IV[q.c].n];
+  return ['¿Qué grado suena?','tonalidad de '+rn(q.key)+' mayor'];
 }
 const RKEYS=['grave','media','aguda'];
 function panelX(q,shown){
   const p=$('gpan');
   if(q.type==='oroot')p.innerHTML=`<p>acorde ${CHQ[+q.minor]}</p><div class="tri">${q.ns.map((n,i)=>shown?`<button class="key iv" data-n="${i}" style="--c:${IV[n.iv].c}">${pname(q.r,n.iv)}<small>${RKEYS[i]} · ${IV[n.iv].s}</small></button>`:`<button class="key${q.sel===i?' sel':''}" data-n="${i}">♪<small>${RKEYS[i]}</small></button>`).join('')}</div>`;
   else if(q.type==='deg')p.innerHTML=`<div class="big">${shown?pname(q.key,q.c):'?'}</div><p>${shown?'camino a casa: escucha cómo vuelve a '+rn(q.key):'primero suena la tonalidad y después la nota'}</p>`;
-  else if(q.type==='sing')p.innerHTML=`<div class="big">${nm(q.from%12)} ${q.down?'↓':'↑'} ${shown?nm(q.to%12,q.down):'?'}</div><p>${shown?((q.down?DOWN[q.c]:IV[q.c].r)?'piensa en «'+(q.down?DOWN[q.c]:IV[q.c].r)+'»':''):'1 · oye la salida &nbsp; 2 · cántala en tu octava &nbsp; 3 · comprueba'}</p>`;
 }
 $('gpan').onclick=e=>{const b=e.target.closest('[data-n]'),g=G;if(!b||!g)return;audio();const q=g.q,i=+b.dataset.n;pluck(q.ns[i].m,0,1.4);if(g.ph==='ask'||g.ph==='fix'){q.sel=i;panelX(q,false);const k=$('pad').querySelector('[data-ok]');if(k)k.disabled=false}};
 const SPK='<svg class="ic" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.500 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg>';
@@ -997,7 +993,6 @@ function padX(q){
   if(q.type==='froot')keys(1,AGAIN(+cfg.snd?'oír el acorde':'sin sonido'));
   if(q.type==='oroot')keys(2,AGAIN('el acorde')+'<button class="key go" data-ok="1" disabled>Es esta</button>');
   if(q.type==='deg'){const d=G.degs;keys(d.length+2,AGAIN('la nota')+d.map(c=>`<button class="key iv" data-a="${c}" style="--c:${IV[c].c}">${MAJ.indexOf(c)+1}<small>${c?IV[c].k:'tónica'}</small></button>`).join('')+AGAIN('cadencia').replace('data-again="1"','data-cad="1"'))}
-  if(q.type==='sing')keys(2,AGAIN('la salida')+'<button class="key go" data-show="1">Ya la canté: comprobar</button>');
 }
 const strum=(ms,t=0,d=1.4,v=.4)=>ms.forEach((m,i)=>pluck(m,t+i*.03,d,v));
 function cadence(k){const t=48+mod(k,12);[[0,7,12,16],[5,9,12,17],[7,11,14,19],[0,7,12,16]].forEach((c,i)=>strum(c.map(x=>t+x),i*.55,i===3?1.2:.7,.3))}
@@ -1005,27 +1000,23 @@ function cadence(k){const t=48+mod(k,12);[[0,7,12,16],[5,9,12,17],[7,11,14,19],[
 function playX(q){
   if(q.type==='froot'||q.type==='oroot'){const m=q.ns.map(n=>n.m);m.forEach((x,i)=>pluck(x,i*.4,1));strum(m,1.3,1.6);return 1400}
   if(q.type==='deg'){if(q.cad){cadence(q.key);pluck(q.note,2.9,1.4,.7);return 3100}strum([0,7,12,16].map(x=>q.ton+x),0,.8,.3);pluck(q.note,.9,1.4,.7);return 1100}
-  pluck(q.from,0,1.6);return 0;
 }
 function soundX(q){
   if(q.type==='froot'||q.type==='oroot'){const r=q.ns.find(n=>n.iv===0);pluck(r.m,0,1);strum(q.ns.map(n=>n.m),.6,1.5)}
   else if(q.type==='deg'){const i=MAJ.indexOf(q.c),path=i<=3?MAJ.slice(0,i+1).reverse():MAJ.slice(i).concat(12);path.forEach((c,j)=>pluck(q.note-q.c+c,j*.32,.8))}
-  else{pluck(q.from,0,1);pluck(q.to,.6,1.4)}
 }
 function revealX(q,o){
   if(q.type==='froot'){o.marks=q.ns.map(n=>({s:n.s,f:n.f,iv:n.iv,n:pname(q.r,n.iv)}));drawNeck($('gneck'),o)}else panelX(q,true);
 }
 function whyX(q){
   if(q.type==='froot'||q.type==='oroot')return `${NC(rn(q.r))} ${CHQ[+q.minor]}, ${BASS[q.inv]}.`;
-  if(q.type==='deg')return `${NC(pname(q.key,q.c))} es el grado ${MAJ.indexOf(q.c)+1} de ${rn(q.key)}.`;
-  return `${IC(q.c)} ${IV[q.c].n}: ${NC(nm(q.from%12))} → ${NC(nm(q.to%12,q.down))}.`;
+  return `${NC(pname(q.key,q.c))} es el grado ${MAJ.indexOf(q.c)+1} de ${rn(q.key)}.`;
 }
 function answerX(ok,ms){
   const g=G,q=g.q;
-  if(ok){good(ms);revealX(q,{...$('gneck')._o});msg('si',whyX(q));soundX(q);alive(g,next,q.type==='deg'?2400:q.type==='sing'?900:1900);return}
+  if(ok){good(ms);revealX(q,{...$('gneck')._o});msg('si',whyX(q));soundX(q);alive(g,next,q.type==='deg'?2400:1900);return}
   bad();revealX(q,{...$('gneck')._o});soundX(q);
-  msg('no',whyX(q)+(q.type==='sing'?' Volverá pronto.':' <b>'+(q.type==='froot'?'Tócala':'Márcala')+' para seguir.</b>'));
-  if(q.type==='sing'){g.ph='wait';alive(g,next,1600);return}
+  msg('no',whyX(q)+' <b>'+(q.type==='froot'?'Tócala':'Márcala')+' para seguir.</b>');
   if(q.type==='oroot'){q.sel=null;setTimeout(()=>{if(G===g&&g.q===q&&g.ph==='fix'){panelX(q,false);const k=$('pad').querySelector('[data-ok]');if(k)k.disabled=true}},2200)}
   if(q.type==='deg')$('pad').querySelectorAll('[data-a]').forEach(b=>b.classList.add(+b.dataset.a===q.c?'hit':'no'));
 }
@@ -1036,11 +1027,8 @@ function tapRoot(p){
 }
 function keyX(b){
   const g=G,q=g.q,now=()=>Math.max(200,performance.now()-g.t0);
-  if(b.dataset.again){if(q.type==='deg')pluck(q.note,0,1.4,.7);else if(q.type==='sing')pluck(q.from,0,1.6);else playX(q);return}
+  if(b.dataset.again){if(q.type==='deg')pluck(q.note,0,1.4,.7);else playX(q);return}
   if(b.dataset.cad){cadence(q.key);return}
-  if(b.dataset.show){if(g.ph!=='ask')return;g.ph='self';panelX(q,true);soundX(q);keys(3,AGAIN('las dos')+'<button class="key" data-self="0">No me salió</button><button class="key go" data-self="1">Me salió</button>');return}
-  if(b.dataset.self!=null){if(g.ph!=='self')return;g.ph='ask';$('pad').querySelectorAll('button').forEach(x=>x.disabled=true);answer(b.dataset.self==='1',q.thr);return}
-  if(g.ph==='self'){soundX(q);return}
   if(b.dataset.ok){if(q.sel==null)return;const right=q.ns[q.sel].iv===0;if(g.ph==='fix'){if(right)fixed();return}if(g.ph==='ask')answer(right,now());return}
   if(b.dataset.a!=null){const v=+b.dataset.a;if(g.ph==='fix'){if(v===q.c)fixed();return}if(g.ph==='ask')answer(v===q.c,now())}
 }
